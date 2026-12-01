@@ -44,7 +44,12 @@ const snapshotPath = inputArg.endsWith('.json') ? inputArg : join(inputArg, 'sna
 if (!existsSync(snapshotPath)) fail(`no snapshot at ${snapshotPath}: pass --input <snapshot.json|directory> or mount the sealed /input`);
 const outDir = argValue('output', process.env.MAKEFUN_OUTPUT_DIR ?? '/output');
 
-const snapshot = parseSnapshot(readFileSync(snapshotPath, 'utf8'));
+let snapshot;
+try {
+  snapshot = parseSnapshot(readFileSync(snapshotPath, 'utf8'));
+} catch (err) {
+  fail(err instanceof Error ? err.message : `the snapshot at ${snapshotPath} could not be read`);
+}
 const { board, radar } = buildRadar(snapshot);
 const issue = boardIssue(board, snapshot);
 if (issue !== null) fail(`the model wrote a board the gate refuses: ${issue}`);
